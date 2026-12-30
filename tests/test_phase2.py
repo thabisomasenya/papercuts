@@ -3,6 +3,7 @@
 import json
 import re
 import sqlite3
+import zlib
 
 import httpx
 import numpy as np
@@ -42,7 +43,7 @@ class FakeEmbedder:
         v = np.zeros(self.dim, dtype=np.float32)
         for tok in re.findall(r"[a-z]+", text.lower()):
             tok = SYNONYMS.get(tok, tok)
-            v[hash(tok) % self.dim] += 1.0
+            v[zlib.crc32(tok.encode()) % self.dim] += 1.0
         n = np.linalg.norm(v)
         return v / n if n else v
 
